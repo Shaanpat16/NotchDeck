@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  Without this, a hardened-runtime binary cannot send Apple events AT ALL —
+	  and critically, macOS shows no permission prompt and adds no entry under
+	  Privacy & Security → Automation. It just fails. That is why NotchDeck was
+	  invisible in that list.
+	-->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+
+	<!-- Not sandboxed: the Terminal tab spawns your login shell, and the Shelf
+	     needs to reach files anywhere you drag them from. -->
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+</dict>
+</plist>

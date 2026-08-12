@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest something NotchDeck should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The situation, rather than the solution. Knowing the underlying problem often turns up a better answer than the one either of us started with.
+    validations: { required: true }
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What did you have in mind?
+    validations: { required: true }
+
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where would it live?
+      options:
+        - In the notch, as a new tab
+        - In the notch, inside an existing tab
+        - The radial menu
+        - The desktop dashboard
+        - The split deck
+        - Somewhere else / not sure
+    validations: { required: true }
+
+  - type: checkboxes
+    id: permissions
+    attributes:
+      label: Would it need a new macOS permission?
+      description: Screen Recording, Full Disk Access, Input Monitoring and so on. Not disqualifying, but it's a real cost and worth weighing up front.
+      options:
+        - label: I think it might
+        - label: I don't think so
+        - label: No idea

@@ -1,0 +1,48 @@
+name: Release
+
+# Signing and notarization need secrets that only run on a tag push, so this is
+# deliberately separate from CI. It does NOT notarize by itself — see the note
+# at the bottom — it packages an unsigned build and drafts the release for you
+# to attach the signed artefacts from `./release.sh`.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    name: Draft release
+    runs-on: macos-14
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # release.sh derives the build number from commit count
+
+      - name: Build
+        run: |
+          swift package resolve
+          ./build.sh --no-install
+
+      - name: Draft the release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          body: |
+            ## Install
+
+            Download `NotchDeck-*.dmg` below, open it, and drag NotchDeck to Applications.
+
+            Requires macOS 14 or later. Works on Apple Silicon and Intel.
+
+            ---
+
+            > **Maintainer checklist**
+            > Run `./release.sh` locally to produce the signed, notarized DMG and ZIP,
+            > attach them here alongside `SHA256SUMS`, then publish.

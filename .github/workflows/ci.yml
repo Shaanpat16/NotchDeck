@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-14
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          swift --version
+
+      # SwiftTerm is the only dependency, and it rarely changes — caching it
+      # turns a two-minute checkout into a few seconds.
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-${{ hashFiles('Package.resolved', 'Package.swift') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Resolve dependencies
+        run: swift package resolve
+
+      - name: Build (release)
+        run: swift build -c release 2>&1 | tee build.log
+
+      # A build that succeeds with a page of warnings is a build that is about
+      # to break. Surfacing the count keeps that visible in the PR.
+      - name: Report warnings
+        if: always()
+        run: |
+          COUNT=$(grep -c "warning:" build.log || true)
+          echo "### Build warnings: $COUNT" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$COUNT" -gt 0 ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep "warning:" build.log | sort -u | head -50 >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Verify the app bundle assembles
+        run: |
+          ./build.sh --no-install
+          test -d dist/NotchDeck.app || { echo "no bundle produced"; exit 1; }
+          test -f dist/NotchDeck.app/Contents/MacOS/NotchDeck || { echo "no binary in bundle"; exit 1; }
+          plutil -lint dist/NotchDeck.app/Contents/Info.plist
+
+      - name: Check the shell scripts parse
+        run: for f in *.sh; do bash -n "$f"; done
+
+      - name: Upload unsigned build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NotchDeck-unsigned
+          path: dist/NotchDeck.app
+          retention-days: 7

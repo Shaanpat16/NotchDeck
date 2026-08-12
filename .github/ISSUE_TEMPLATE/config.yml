@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and permission problems
+    url: https://github.com/Shaanpat16/NotchDeck#troubleshooting
+    about: Most setup issues are covered in the README, including the two macOS behaviours that look like bugs.

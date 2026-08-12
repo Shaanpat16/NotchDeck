@@ -1,0 +1,34 @@
+# Build output
+.build/
+dist/
+*.dSYM/
+
+# SwiftPM
+.swiftpm/
+Package.resolved.bak
+
+# Release artefacts — these belong on the Releases page, not in the repo
+*.dmg
+*.zip
+*.pkg
+release/
+
+# Signing — never commit these
+*.p12
+*.pem
+*.cer
+*.provisionprofile
+.env
+.env.local
+
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Editors
+.vscode/
+.idea/
+*.xcworkspace/
+xcuserdata/

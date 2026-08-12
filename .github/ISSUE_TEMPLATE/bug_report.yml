@@ -1,0 +1,67 @@
+name: Bug report
+description: Something doesn't work the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The two most common issues both have known answers, so it's worth a quick check first:
+
+        - **A permission was granted but the app still says no** — Accessibility is only re-read when the app launches. Use the Restart button in Setup & Permissions.
+        - **It worked, then stopped after rebuilding** — ad-hoc signing changes the app's identity each build. Run `./install.sh`, which sets up a stable certificate.
+
+  - type: input
+    id: version
+    attributes:
+      label: NotchDeck version
+      description: Menu bar icon → Check for Updates shows it, or look at About in Finder.
+      placeholder: "1.0.0"
+    validations: { required: true }
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.5"
+    validations: { required: true }
+
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Which Mac?
+      options:
+        - MacBook Pro (with notch)
+        - MacBook Air (with notch)
+        - MacBook without a notch
+        - Desktop Mac / external display only
+    validations: { required: true }
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options: [Downloaded the DMG, Built from source with install.sh]
+    validations: { required: true }
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got instead.
+    validations: { required: true }
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Hover the notch
+        2. Switch to the Shelf tab
+        3. …
+    validations: { required: true }
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots or a screen recording help a lot for anything visual. Console.app logs filtered to "NotchDeck" help for crashes.
